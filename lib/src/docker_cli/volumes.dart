@@ -72,11 +72,13 @@ class Volumes {
     final parts = labelPairs.split(',');
 
     for (final label in parts) {
-      final pair = label.split('=');
-      if (pair.length != 2) {
+      // a value may itself contain '='.
+      final split = label.indexOf('=');
+      if (split < 0) {
         throw InvalidVolumeLabelException(label);
       }
-      labels.add(VolumeLabel(pair[0], pair[1]));
+      labels.add(
+          VolumeLabel(label.substring(0, split), label.substring(split + 1)));
     }
     return labels;
   }
