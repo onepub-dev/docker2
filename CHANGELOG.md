@@ -1,3 +1,9 @@
+# 6.3.1
+
+- Parse image registry ports and nested repository paths correctly (#6).
+- Distinguish registry names in image comparisons and respect the implicit latest tag.
+- Preserve equals signs and empty values in volume labels (#7).
+
 # 6.3.0
 - upgraded deps and lint fixes.
 
