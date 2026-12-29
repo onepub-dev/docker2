@@ -65,6 +65,8 @@ void main() {
       ('localhost:5000/app:1.2', 'localhost:5000', null, '1.2'),
       ('localhost/app', 'localhost', null, null),
       ('gcr.io/project/repo/app:1', 'gcr.io', 'project/repo', '1'),
+      ('project/repo/app:1', null, 'project/repo', '1'),
+      ('[::1]:5000/project/app:1', '[::1]:5000', 'project', '1'),
     ]) {
       final imageName = ImageName.fromName(fullname);
       expect(imageName.registry, registry, reason: fullname);
@@ -73,5 +75,18 @@ void main() {
       expect(imageName.tag, tag, reason: fullname);
       expect(imageName.fullname, fullname);
     }
+  });
+  test('compare names without ignoring registry or implied latest tag', () {
+    final name = ImageName.fromName('localhost:5000/project/app');
+    expect(
+        name.isSameFullname(
+            Image.fromName('localhost:5000/project/app:latest')),
+        isTrue);
+    expect(
+        name.isSameFullname(
+            Image.fromName('localhost:5001/project/app:latest')),
+        isFalse);
+    expect(name.isSameFullname(Image.fromName('localhost:5000/project/app:1')),
+        isFalse);
   });
 }

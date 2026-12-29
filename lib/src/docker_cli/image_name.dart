@@ -77,7 +77,10 @@ class ImageName {
   /// Returns true if the passed [image] has the same
   /// name as this image.
   bool isSameFullname(Image image) =>
-      repository == image.repository && name == image.name && tag == image.tag;
+      registry == image.registry &&
+      repository == image.repository &&
+      name == image.name &&
+      (tag ?? 'latest') == image.tag;
 
   /// Takes a docker repo/name:tag string and splits it into
   /// three components.
@@ -98,13 +101,13 @@ class ImageName {
     verbose(() => fullname);
 
     final parts = fullname.split('/');
-    // As docker does, a leading component with a '.' or a port, or
-    // 'localhost', is a registry. With three or more it is always one.
-    if (parts.length > 2 ||
-        (parts.length == 2 &&
-            (parts.first.contains('.') ||
-                parts.first.contains(':') ||
-                parts.first == 'localhost'))) {
+    // Docker's reference normalization identifies a registry by its first
+    // component, not by repository path depth.
+    if (parts.length > 1 &&
+        (parts.first.contains('.') ||
+            parts.first.contains(':') ||
+            parts.first == 'localhost' ||
+            parts.first.toLowerCase() != parts.first)) {
       registry = parts.removeAt(0);
     }
     final last = parts.removeLast().split(':');

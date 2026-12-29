@@ -4,6 +4,8 @@
  * Written by Brett Sutton <bsutton@onepub.dev>, Jan 2022
  */
 
+import 'dart:io';
+
 import 'package:dcli/dcli.dart';
 import 'package:docker2/docker2.dart';
 import 'package:docker2/src/docker_cli/exceptions.dart';
@@ -20,6 +22,32 @@ void main() {
       final t2 = Volume.create(name: name);
       testVolume(t2);
     });
+  });
+
+  test('volume labels preserve equals signs and empty values', () {
+    final result = Process.runSync('docker', [
+      'volume',
+      'create',
+      '--label',
+      'token=a=b=c',
+      '--label',
+      'empty=',
+    ]);
+    expect(result.exitCode, 0, reason: result.stderr.toString());
+    final name = result.stdout.toString().trim();
+    expect(name, isNotEmpty);
+    try {
+      final volume = Volumes().findByName(name);
+      expect(volume, isNotNull);
+      final labels = {
+        for (final label in volume!.labels) label.key: label.value
+      };
+      expect(labels['token'], 'a=b=c');
+      expect(labels['empty'], '');
+    } finally {
+      final removed = Process.runSync('docker', ['volume', 'rm', name]);
+      expect(removed.exitCode, 0, reason: removed.stderr.toString());
+    }
   });
 
   test('container volumes', () async {
