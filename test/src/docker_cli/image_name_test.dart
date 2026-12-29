@@ -58,4 +58,20 @@ void main() {
     expect(imageName.tag, isNull);
     expect(imageName.fullname, 'docker.io/ubuntu');
   });
+
+  test('registry with a port and nested repository paths', () {
+    for (final (fullname, registry, repository, tag) in [
+      ('localhost:5000/app', 'localhost:5000', null, null),
+      ('localhost:5000/app:1.2', 'localhost:5000', null, '1.2'),
+      ('localhost/app', 'localhost', null, null),
+      ('gcr.io/project/repo/app:1', 'gcr.io', 'project/repo', '1'),
+    ]) {
+      final imageName = ImageName.fromName(fullname);
+      expect(imageName.registry, registry, reason: fullname);
+      expect(imageName.repository, repository, reason: fullname);
+      expect(imageName.name, 'app', reason: fullname);
+      expect(imageName.tag, tag, reason: fullname);
+      expect(imageName.fullname, fullname);
+    }
+  });
 }

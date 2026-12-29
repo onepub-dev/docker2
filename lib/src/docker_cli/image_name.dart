@@ -97,43 +97,23 @@ class ImageName {
 
     verbose(() => fullname);
 
-    if (fullname.contains('/')) {
-      var parts = fullname.split('/');
-      if (parts.length == 3) {
-        // we have registry/repo/name
-        registry = parts[0];
-        parts.removeAt(0);
-      }
-      final repoOrRegistry = parts[0];
-      // If the part contains a dot then it must be
-      // a domain name which is only valid for the
-      // registry.
-      if (repoOrRegistry.contains('.')) {
-        // We should only see this if the no.
-        // of parts is true as the user passed
-        // registry/name
-        assert(registry == null, 'The regsitry should not be null');
-        registry = repoOrRegistry;
-        // repository = null;
-      } else {
-        repository = repoOrRegistry;
-        // registry = null;
-      }
-      if (parts[1].contains(':')) {
-        parts = parts[1].split(':');
-        name = parts[0];
-        tag = parts[1];
-      } else {
-        name = parts[1];
-      }
-    } else {
-      if (fullname.contains(':')) {
-        final parts = fullname.split(':');
-        name = parts[0];
-        tag = parts[1];
-      } else {
-        name = fullname;
-      }
+    final parts = fullname.split('/');
+    // As docker does, a leading component with a '.' or a port, or
+    // 'localhost', is a registry. With three or more it is always one.
+    if (parts.length > 2 ||
+        (parts.length == 2 &&
+            (parts.first.contains('.') ||
+                parts.first.contains(':') ||
+                parts.first == 'localhost'))) {
+      registry = parts.removeAt(0);
+    }
+    final last = parts.removeLast().split(':');
+    name = last.first;
+    if (last.length > 1) {
+      tag = last[1];
+    }
+    if (parts.isNotEmpty) {
+      repository = parts.join('/');
     }
 
     if (name.isEmpty) {
